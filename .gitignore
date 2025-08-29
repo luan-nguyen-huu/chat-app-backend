@@ -1,0 +1,31 @@
+# Binaries for programs and plugins
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Test binaries
+*_test
+
+# Go workspace files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Build artifacts
+bin/
+pkg/
+vendor/ # if using Go modules and vendoring dependencies
+
+# Dependency management tools
+go.mod.bak
+go.sum.bak
+go.sum
+go.mod
+# Log files
+*.log
+
+# Environment variables and configuration
+.env
+.env.*
