@@ -1,10 +1,10 @@
 version: "2"
 sql:
   - engine: "postgresql"
-    queries: "sqlc/queries/query.sql"
-    schema: "sqlc/schema/schema.sql"
+    queries: "sqlc/queries/auth.sql"
+    schema: "internal/db/auth/migrations"
     gen:
       go:
-        package: "db"
-        out: "internal/db"
+        package: "auth"
+        out: "internal/db/auth"
         sql_package: "pgx/v5"

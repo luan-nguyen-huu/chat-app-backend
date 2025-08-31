@@ -1,1 +1,7 @@
-package app
+package main
+
+import (
+)
+
+func main() {
+}
