@@ -7,6 +7,7 @@ import (
 	"github.com/luan-nguyen-huu/chat-app-backend/config"
 	"github.com/luan-nguyen-huu/chat-app-backend/internal/initialize"
 	"github.com/luan-nguyen-huu/chat-app-backend/internal/middlewares"
+	// utils "github.com/luan-nguyen-huu/chat-app-backend/internal/utils/jwt"
 )
 
 func RegisterRoutes(cfg *config.Config, usecases *initialize.Usecases) {
@@ -15,6 +16,8 @@ func RegisterRoutes(cfg *config.Config, usecases *initialize.Usecases) {
 
     r.Use(middlewares.CORSMiddleware())
     r.Use(middleware.Logger)
+
+    // tokenMaker := utils.NewJWTMaker(cfg.Token.AccessSecretKey, cfg.Token.RefreshSecretKey)
 
     ur := NewUserRouter(usecases.UserUsecase)
 
