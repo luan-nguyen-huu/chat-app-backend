@@ -9,7 +9,7 @@ import (
 )
 
 type User struct {
-	ID        int64
+	ID        pgtype.UUID
 	Username  string
 	Password  string
 	Bio       pgtype.Text

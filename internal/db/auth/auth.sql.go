@@ -13,20 +13,21 @@ import (
 
 const createUser = `-- name: CreateUser :one
 INSERT INTO users (
-  username, bio
+  username, password, bio
 ) VALUES (
-  $1, $2
+  $1, $2, $3
 )
 RETURNING id, username, password, bio, created_at, deleted_at, updated_at
 `
 
 type CreateUserParams struct {
 	Username string
+	Password string
 	Bio      pgtype.Text
 }
 
 func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, error) {
-	row := q.db.QueryRow(ctx, createUser, arg.Username, arg.Bio)
+	row := q.db.QueryRow(ctx, createUser, arg.Username, arg.Password, arg.Bio)
 	var i User
 	err := row.Scan(
 		&i.ID,
@@ -40,12 +41,22 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, e
 	return i, err
 }
 
+const deleteUser = `-- name: DeleteUser :exec
+DELETE FROM users
+WHERE id = $1
+`
+
+func (q *Queries) DeleteUser(ctx context.Context, id pgtype.UUID) error {
+	_, err := q.db.Exec(ctx, deleteUser, id)
+	return err
+}
+
 const getUser = `-- name: GetUser :one
 SELECT id, username, password, bio, created_at, deleted_at, updated_at FROM users
 WHERE id = $1 LIMIT 1
 `
 
-func (q *Queries) GetUser(ctx context.Context, id int64) (User, error) {
+func (q *Queries) GetUser(ctx context.Context, id pgtype.UUID) (User, error) {
 	row := q.db.QueryRow(ctx, getUser, id)
 	var i User
 	err := row.Scan(
@@ -62,7 +73,7 @@ func (q *Queries) GetUser(ctx context.Context, id int64) (User, error) {
 
 const listUsers = `-- name: ListUsers :many
 SELECT id, username, password, bio, created_at, deleted_at, updated_at FROM users
-ORDER BY username
+ORDER BY created_at DESC
 `
 
 func (q *Queries) ListUsers(ctx context.Context) ([]User, error) {
@@ -91,4 +102,63 @@ func (q *Queries) ListUsers(ctx context.Context) ([]User, error) {
 		return nil, err
 	}
 	return items, nil
+}
+
+const softDeleteUser = `-- name: SoftDeleteUser :one
+UPDATE users
+SET deleted_at = NOW()
+WHERE id = $1
+RETURNING id, username, password, bio, created_at, deleted_at, updated_at
+`
+
+func (q *Queries) SoftDeleteUser(ctx context.Context, id pgtype.UUID) (User, error) {
+	row := q.db.QueryRow(ctx, softDeleteUser, id)
+	var i User
+	err := row.Scan(
+		&i.ID,
+		&i.Username,
+		&i.Password,
+		&i.Bio,
+		&i.CreatedAt,
+		&i.DeletedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const updateUser = `-- name: UpdateUser :one
+UPDATE users
+SET username = $2,
+    password = $3,
+    bio = $4,
+    updated_at = NOW()
+WHERE id = $1
+RETURNING id, username, password, bio, created_at, deleted_at, updated_at
+`
+
+type UpdateUserParams struct {
+	ID       pgtype.UUID
+	Username string
+	Password string
+	Bio      pgtype.Text
+}
+
+func (q *Queries) UpdateUser(ctx context.Context, arg UpdateUserParams) (User, error) {
+	row := q.db.QueryRow(ctx, updateUser,
+		arg.ID,
+		arg.Username,
+		arg.Password,
+		arg.Bio,
+	)
+	var i User
+	err := row.Scan(
+		&i.ID,
+		&i.Username,
+		&i.Password,
+		&i.Bio,
+		&i.CreatedAt,
+		&i.DeletedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
 }

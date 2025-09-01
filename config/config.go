@@ -5,12 +5,20 @@ import (
 	"fmt"
 	"log/slog"
 
-	"github.com/sethvargo/go-envconfig"
+	"github.com/go-chi/chi/v5"
 	"github.com/joho/godotenv"
+	"github.com/sethvargo/go-envconfig"
+)
+
+var (
+	Cfg = Load()
 )
 
 type Config struct {
-	DB   DBAttributes `env:",prefix=DB_"`
+	API         APIConfig      `env:",prefix=API_"`
+	DB   		DBAttributes `env:",prefix=DB_"`
+	HttpHandler *chi.Mux
+	Frontend    string         `env:"FRONTEND_URL, default=http://localhost:3000"`
 }
 
 type DBAttributes struct {
@@ -21,6 +29,12 @@ type DBAttributes struct {
 	Username string `env:"USERNAME, default=postgres_user"`
 	Password string `env:"PASSWORD, default=postgres_pw"`
 	SSLMode  string `env:"SSL_MODE, default=disable"`
+}
+
+type APIConfig struct {
+	Host     string `env:"SERVER_HOST, default=0.0.0.0"`
+	Port     int    `env:"SERVER_PORT, default=8080"`
+	LogLevel string `env:"LOG_LEVEL, default=WARN"`
 }
 
 func (c *Config) GetDSN() string {
