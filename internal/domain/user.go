@@ -15,5 +15,7 @@ type User struct {
 }
 
 type UserRepositoryInterface interface {
-	CreateUser(user *User) error
+	RegisterUser(user *User) error
+	GetUserByUsername(username string) (*User, error)
+	GetUserByID(id pgtype.UUID) (*User, error)
 }

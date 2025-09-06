@@ -8,17 +8,7 @@ import (
 )
 
 
-func SetAuthCookies(w http.ResponseWriter, accessToken, refreshToken string) {
-	http.SetCookie(w, &http.Cookie{
-		Name:     "access_token",
-		Value:    accessToken,
-		Path:     "/",
-		HttpOnly: true,
-		Secure:   config.Cfg.Token.Secure,
-		Expires:  time.Now().Add(config.Cfg.Token.AccessTTL),
-		SameSite: http.SameSiteLaxMode,
-	})
-
+func SetCookiesForRefreshToken(w http.ResponseWriter, refreshToken string) {
 	http.SetCookie(w, &http.Cookie{
 		Name:     "refresh_token",
 		Value:    refreshToken,
