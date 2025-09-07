@@ -24,6 +24,7 @@ func (ur *UserRouter) RegisterUserRouter(r chi.Router) {
 	r.Route("/users", func(r chi.Router) {
 		r.Post("/register", h.Register)
 		r.Post("/login", h.Login)
+		r.Post("/refresh", h.Refresh)
 		r.With(middlewares.GetAuthMiddleware(ur.token)).Get("/me", h.GetMyProfile)
 	})
 }

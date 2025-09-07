@@ -83,3 +83,23 @@ func (u *UserHandler) GetMyProfile(w http.ResponseWriter, r *http.Request) {
 	}
 	response.SuccessResponse(w, http.StatusOK, "User profile retrieved successfully", proflile)
 }
+
+func (u *UserHandler) Refresh(w http.ResponseWriter, r *http.Request) {
+	cookie, err := r.Cookie("refresh_token")
+	if err != nil {
+		response.ErrorResponse(w, http.StatusUnauthorized, "Refresh token not provided")
+		return
+	}
+
+	newAccessToken, newRefreshToken, err := u.usecase.Refresh(cookie.Value)
+	if err != nil {
+		response.ErrorResponse(w, http.StatusUnauthorized, err.Error())
+		return
+	}
+
+	utils.SetCookiesForRefreshToken(w, newRefreshToken)
+
+	response.SuccessResponse(w, http.StatusOK, "Token refreshed successfully", dto.LoginResponse{
+		AccessToken: newAccessToken,
+	})
+}

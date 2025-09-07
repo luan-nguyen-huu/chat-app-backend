@@ -8,3 +8,11 @@ sql:
         package: "auth"
         out: "internal/db/auth"
         sql_package: "pgx/v5"
+  - engine: "postgresql"
+    queries: "sqlc/queries/refresh_tokens.sql"
+    schema: "internal/db/refresh/migrations"
+    gen:
+      go:
+        package: "refresh"
+        out: "internal/db/refresh"
+        sql_package: "pgx/v5"

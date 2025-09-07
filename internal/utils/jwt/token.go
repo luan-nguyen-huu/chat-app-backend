@@ -1,11 +1,11 @@
 package utils
 
 import (
-    "fmt"
-    "time"
+	"fmt"
+	"time"
 
-    "github.com/golang-jwt/jwt/v5"
-    "github.com/google/uuid"
+	"github.com/golang-jwt/jwt/v5"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type JWTMaker struct {
@@ -21,7 +21,7 @@ func NewJWTMaker(accessSecret, refreshSecret string) *JWTMaker {
 }
 
 
-func (maker *JWTMaker) CreateAccessToken(id uuid.UUID, duration time.Duration) (string, *UserClaims, error) {
+func (maker *JWTMaker) CreateAccessToken(id pgtype.UUID, duration time.Duration) (string, *UserClaims, error) {
     claims, err := newUserClaims(id, duration)
     if err != nil {
         return "", nil, err
@@ -36,7 +36,7 @@ func (maker *JWTMaker) CreateAccessToken(id uuid.UUID, duration time.Duration) (
     return tokenStr, claims, nil
 }
 
-func (maker *JWTMaker) CreateRefreshToken(id uuid.UUID, duration time.Duration) (string, *UserClaims, error) {
+func (maker *JWTMaker) CreateRefreshToken(id pgtype.UUID, duration time.Duration) (string, *UserClaims, error) {
     claims, err := newUserClaims(id, duration)
     if err != nil {
         return "", nil, err

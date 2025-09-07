@@ -6,15 +6,16 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 
 type UserClaims struct {
-    UserID uuid.UUID `json:"user_id"`
+    UserID pgtype.UUID `json:"user_id"`
     jwt.RegisteredClaims
 }
 
-func newUserClaims(id uuid.UUID, duration time.Duration) (*UserClaims, error) {
+func newUserClaims(id pgtype.UUID, duration time.Duration) (*UserClaims, error) {
     tokenID, err := uuid.NewRandom()
     if err != nil {
         return nil, fmt.Errorf("error generating token ID: %w", err)
